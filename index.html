@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Qualification Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:     #2563eb;
+      --blue-dk:  #1d4ed8;
+      --blue-bg:  #eff6ff;
+      --text:     #111;
+      --muted:    #555;
+      --border:   #e5e7eb;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #fff;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Page switching ──────────────────────────────────── */
+    .page { display: none; width: 100%; max-width: 480px; animation: fadeUp .3s ease both; }
+    .page.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Typography ──────────────────────────────────────── */
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 0.6rem;
+    }
+    h2 { font-size: .95rem; font-weight: 400; color: var(--muted); line-height: 1.55; }
+    p  { font-size: .97rem; color: var(--muted); line-height: 1.65; margin-bottom: 2rem; }
+
+    .divider { width: 40px; height: 3px; background: var(--blue); border-radius: 2px; margin: 1.2rem 0; }
+
+    .badge {
+      display: inline-block;
+      font-size: .75rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: .3rem .8rem; border-radius: 99px;
+      margin-bottom: 1.2rem;
+    }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+    .badge-gray { background: #f3f4f6; color: #555; }
+
+    /* ── Form card ───────────────────────────────────────── */
+    .form-card { border: 1px solid var(--border); border-radius: 10px; padding: 2rem; margin-top: 2.5rem; }
+
+    .field { margin-bottom: 1.2rem; }
+
+    label {
+      display: block;
+      font-size: .78rem; font-weight: 600;
+      letter-spacing: .05em; text-transform: uppercase;
+      color: #333; margin-bottom: .4rem;
+    }
+
+    input, select {
+      width: 100%; padding: .65rem .85rem;
+      font-family: 'DM Sans', sans-serif; font-size: .95rem;
+      color: var(--text); background: #fafafa;
+      border: 1px solid #d1d5db; border-radius: 6px;
+      outline: none; appearance: none; -webkit-appearance: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+      background: #fff;
+    }
+    .under {
+      background-color: #f75a5ad5;
+      color: #ffff;
+      padding: 1px 1px;
+    }
+    .over {
+      background-color: rgba(23, 231, 23, 0.664);
+      color: #fff;
+      padding: 1px 1px;
+    }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: "▾"; position: absolute; right: .85rem; top: 50%;
+      transform: translateY(-50%); pointer-events: none;
+      font-size: .85rem; color: #888;
+    }
+
+    .error { display: none; font-size: .8rem; color: #dc2626; margin-top: .3rem; }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn {
+      display: inline-block; font-family: 'DM Sans', sans-serif;
+      font-size: .93rem; font-weight: 600;
+      border: none; border-radius: 6px; cursor: pointer;
+      transition: background .18s, transform .1s; text-decoration: none;
+    }
+    .btn:active { transform: scale(.98); }
+
+    .btn-primary { width: 100%; padding: .72rem 1rem; margin-top: .5rem; background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-dk); }
+
+    .btn-ghost {
+      background: none; color: var(--blue); padding: 0;
+      font-size: .88rem; border-bottom: 1px solid transparent;
+      transition: border-color .18s;
+    }
+    .btn-ghost:hover { border-color: var(--blue); }
+
+    /* ── Result pages ────────────────────────────────────── */
+    .result { text-align: center; }
+    .result .divider { margin: 1.2rem auto 1.4rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════
+       PAGE 1 — Form
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-form" class="page active">
+
+    <h1>Lead Qualification Demo</h1>
+    <div class="divider"></div>
+    <h2>This form directs users to different pages based on their project budget.</h2>
+
+    <div class="form-card">
+      <form id="leadForm" novalidate>
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input type="text" id="name" placeholder="Your full name" />
+          <span class="error" id="nameError">Please enter your name.</span>
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="you@example.com" />
+          <span class="error" id="emailError">Please enter a valid email.</span>
+        </div>
+
+        <div class="field">
+          <label for="budget">Budget</label>
+          <div class="select-wrap">
+            <select id="budget">
+              <option value="" disabled selected>Select your budget</option>
+              <option value="under">Under $5000</option>
+              <option value="over">$5000+</option>
+            </select>
+          </div>
+          <span class="error" id="budgetError">Please select a budget.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </form>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       PAGE 2 — Qualified ($5000+)
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-qualified" class="page result">
+    <span class="badge badge-blue">Qualified</span>
+    <h1>Congrats! You qualified for big deals of <span class="over">over $5000</span>!</h1>
+    <div class="divider"></div>
+    <p>Someone from our team will contact you shortly.</p>
+    <button class="btn btn-ghost" onclick="showPage('form')">← Back to form</button>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       PAGE 3 — Not Qualified (Under $5000)
+  ═══════════════════════════════════════════════════════ -->
+  <div id="page-not-qualified" class="page result">
+    <span class="badge badge-gray">Received</span>
+    <h1>Success! You opted in for small deals, <span class="under">under $5000</span>!</h1>
+    <div class="divider"></div>
+    <p>Thanks for reaching out. Someone from our team will be in touch with options best suited to your budget.</p>
+    <button class="btn btn-ghost" onclick="showPage('form')">← Back to form</button>
+  </div>
+
+
+  <script>
+    // ── Page switcher ─────────────────────────────────────────
+    // Deactivates all pages, then activates the one matching `key`.
+    function showPage(key) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + key).classList.add('active');
+    }
+
+    // ── Helpers ───────────────────────────────────────────────
+    function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function setError(id, show) { document.getElementById(id).style.display = show ? 'block' : 'none'; }
+
+    // ── Form submit ───────────────────────────────────────────
+    document.getElementById('leadForm').addEventListener('submit', function (e) {
+      // Prevent native browser form submission
+      e.preventDefault();
+
+      const name   = document.getElementById('name');
+      const email  = document.getElementById('email');
+      const budget = document.getElementById('budget');
+      let valid = true;
+
+      // Validate — show inline errors for any missing / invalid field
+      if (!name.value.trim())               { setError('nameError',   true);  valid = false; }
+      else                                   { setError('nameError',   false); }
+
+      if (!isValidEmail(email.value.trim())) { setError('emailError',  true);  valid = false; }
+      else                                   { setError('emailError',  false); }
+
+      if (!budget.value)                     { setError('budgetError', true);  valid = false; }
+      else                                   { setError('budgetError', false); }
+
+      if (!valid) return; // Stop here if validation failed
+
+      // ── Route based on budget ─────────────────────────────
+      // $5000+      → qualified page  + fire conversion event
+      // Under $5000 → not-qualified page (no conversion event)
+      if (budget.value === 'over') {
+        showPage('qualified');
+
+        // ── CONVERSION PIXEL FIRING POINT ────────────────────
+        // Replace this log with your real pixel in production:
+        // Google Ads → gtag('event', 'conversion', {...})
+        // Meta       → fbq('track', 'Lead')
+        // LinkedIn   → lintrk('track', { conversion_id: ... })
+        console.log('Conversion Fired: Qualified Lead');
+
+      } else {
+        // No conversion pixel fires for under-budget leads
+        showPage('not-qualified');
+      }
+    });
+  </script>
+
+</body>
+</html>
